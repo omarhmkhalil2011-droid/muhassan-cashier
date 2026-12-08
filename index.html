@@ -48,6 +48,13 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
   <div id="app" hidden>
     <div class="box">
       <h2 style="font-size:20px;margin-bottom:10px">ختم على طلب</h2>
+      <button type="button" class="pri" id="scanBtn" style="width:100%;min-height:56px;font-size:18px;margin-bottom:10px">📷 صوّر كود العميل</button>
+      <div id="scanBox" hidden style="position:relative;margin-bottom:10px">
+        <video id="scanV" playsinline muted style="width:100%;max-height:60vh;border-radius:14px;background:#000;object-fit:cover"></video>
+        <div style="position:absolute;inset:18%;border:3px solid var(--y);border-radius:16px;pointer-events:none"></div>
+        <button type="button" class="sec" id="scanX" style="position:absolute;top:8px;left:8px">إلغاء</button>
+        <div class="note" style="text-align:center;margin-top:6px">وجّه الكاميرا على الكود اللي في تطبيق العميل</div>
+      </div>
       <form id="stampF" class="row"><input id="phone" inputmode="tel" placeholder="رقم جوال العميل 05xxxxxxxx" aria-label="رقم الجوال" autocomplete="off"><button class="pri">+ ختم / صرف هدية</button></form>
       <div class="msg" id="stampMsg" role="status"></div>
     </div>
@@ -129,6 +136,21 @@ $('loginF').addEventListener('submit',async e=>{e.preventDefault();PIN=$('pin').
   try{await load();try{sessionStorage.setItem('pin',PIN)}catch(e){}showApp(true)}catch(err){$('loginMsg').textContent=err.message}});
 $('logout').addEventListener('click',()=>{PIN='';try{sessionStorage.removeItem('pin')}catch(e){}showApp(false)});
 $('q').addEventListener('input',rows);
+
+let SCAN=null;
+function stopScan(){if(SCAN){SCAN.stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(SCAN.raf);SCAN=null}$('scanBox').hidden=true;$('scanBtn').hidden=false}
+function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+$('scanX').addEventListener('click',stopScan);
+$('scanBtn').addEventListener('click',async()=>{const m=$('stampMsg');m.className='msg';m.textContent='';
+  try{await loadJsQR();const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const v=$('scanV');v.srcObject=stream;await v.play();$('scanBox').hidden=false;$('scanBtn').hidden=true;
+    const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});SCAN={stream,raf:0};
+    const tick=()=>{if(!SCAN)return;if(v.readyState===v.HAVE_ENOUGH_DATA){const w=Math.min(640,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);
+      const r=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+      if(r&&/^0?5\d{8}$|^9665\d{8}$/.test(r.data.trim())){stopScan();try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+        let ph=r.data.trim();if(ph.startsWith('966'))ph='0'+ph.slice(3);$('phone').value=ph;$('stampF').requestSubmit();return}}
+      SCAN.raf=requestAnimationFrame(tick)};tick();
+  }catch(err){stopScan();m.classList.add('err');m.textContent='مقدرناش نفتح الكاميرا — اسمح للمتصفح بالكاميرا، أو اكتب الرقم بإيدك'}});
 $('stampF').addEventListener('submit',async e=>{e.preventDefault();const m=$('stampMsg');m.className='msg';m.textContent='...';
   try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:$('phone').value})});
     m.classList.add('ok');m.textContent=r.action==='redeemed'?`🎁 اتصرفت الهدية لـ ${r.name} والكرت بدأ من جديد`:`✓ ختم لـ ${r.name} — بقى معاه ${r.stamps}${r.returned?' (رجع بعد رسالة قريب منّا 🔥)':''}`;
