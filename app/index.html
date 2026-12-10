@@ -82,7 +82,7 @@ h1{font-size:26px;font-weight:800}h2{font-size:20px;font-weight:800}
       <div class="bar"><i id="bar"></i></div>
       <div id="left" style="font-weight:600"></div>
     </div>
-    <button id="codeBtn" class="btn dark" style="margin-top:14px;height:auto;padding:14px;justify-content:flex-start;gap:14px;border-radius:20px">
+    <button id="codeBtn" class="btn dark hidden" style="margin-top:14px;height:auto;padding:14px;justify-content:flex-start;gap:14px;border-radius:20px">
       <span id="miniQr" style="background:#fff;border-radius:10px;padding:5px;display:flex"></span>
       <span style="text-align:right;flex:1"><span style="display:block">ورّي كودك للكاشير</span><span style="font-size:12px;opacity:.6;font-weight:400">دوس هنا يكبر عشان يصوّره</span></span>
     </button>
@@ -126,7 +126,6 @@ h1{font-size:26px;font-weight:800}h2{font-size:20px;font-weight:800}
   <button class="btn" onclick="document.getElementById('sheet').classList.remove('show')">تمام</button>
 </div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const API = 'https://glksjjqvnkwkgyrfhbes.supabase.co/functions/v1/api';
 const $ = id => document.getElementById(id);
