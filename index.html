@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="muhassan-build" content="2026-12-11-1">
+<meta name="muhassan-build" content="2026-12-11-2">
 <title>مُحَسَّن — لوحة الكاشير</title>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 
     <div class="tabs" role="tablist">
       <button class="sec" data-t="cust" aria-selected="true">العملاء</button>
+      <button class="sec" data-t="add" aria-selected="false">➕ نقاط بالرقم</button>
       <button class="sec" data-t="log" aria-selected="false">سجل الرسايل</button>
       <button class="sec" data-t="set" aria-selected="false">الإعدادات</button>
     </div>
@@ -77,6 +78,20 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
     <div class="box" id="t-cust">
       <input id="q" placeholder="دوّر باسم أو رقم…" aria-label="بحث" style="margin-bottom:10px">
       <div style="overflow-x:auto"><table><thead><tr><th>العميل</th><th>الجوال</th><th>الأختام</th><th>الزيارات</th><th>آخر رسالة</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+
+    <div class="box" id="t-add" hidden>
+      <h3 style="margin:0 0 4px">نقطة لعميل مش عنده التطبيق</h3>
+      <p class="note">اكتب رقمه، والاسم لو عارفه، وياخد نقطة على طول. ولما ينزّل التطبيق بنفس الرقم يلاقي نقاطه مستنياه.</p>
+      <form id="oneF" class="row"><input id="oneName" placeholder="الاسم (اختياري)" aria-label="الاسم" autocomplete="off"><input id="onePhone" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" aria-label="رقم الجوال" autocomplete="off"><button class="pri">+ نقطة</button></form>
+      <div class="msg" id="oneMsg" role="status"></div>
+      <h3 style="margin:18px 0 4px">ختم جماعي: طلبات الواتساب والتيك توك والنت</h3>
+      <p class="note">الزق هنا الأرقام، أو نص الرسايل كله زي ما هو، والأرقام هتطلع لوحدها. كل رقم ياخد نقطة واحدة بس في اليوم.</p>
+      <textarea id="bulkT" rows="6" placeholder="0551234567&#10;+966 55 765 4321&#10;أو الزق المحادثة كلها…" aria-label="الأرقام"></textarea>
+      <div id="bulkPrev" class="prev" hidden></div>
+      <button id="bulkGo" class="pri" style="margin-top:10px;width:100%" disabled>ختم الكل</button>
+      <div class="msg" id="bulkMsg" role="status"></div>
+      <ul id="bulkRes" style="list-style:none;margin:0;padding:0"></ul>
     </div>
 
     <div class="box" id="t-log" hidden><ul id="log" style="list-style:none;margin:0;padding:0"></ul></div>
@@ -132,12 +147,39 @@ async function load(){
 function rows(){
   const q=$('q').value.trim();
   const l=CUST.filter(c=>!q||c.name.includes(q)||c.phone.includes(q));
-  $('rows').innerHTML=l.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td dir="ltr" style="text-align:right">${esc(c.phone)}</td><td><div class="dots">${Array.from({length:c.goal},(_,j)=>`<i class="${j<c.stamps?'on':''}"></i>`).join('')}</div></td><td>${c.visits}</td><td class="note">${ago(c.lastSmsAt)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">مفيش عملاء لسه</td></tr>';
+  $('rows').innerHTML=l.map(c=>`<tr data-p="${esc(c.phone)}" style="cursor:pointer" title="دوس عشان تختمله"><td><b>${esc(c.name)}</b></td><td dir="ltr" style="text-align:right">${esc(c.phone)}</td><td><div class="dots">${Array.from({length:c.goal},(_,j)=>`<i class="${j<c.stamps?'on':''}"></i>`).join('')}</div></td><td>${c.visits}</td><td class="note">${ago(c.lastSmsAt)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">مفيش عملاء لسه</td></tr>';
 }
 $('loginF').addEventListener('submit',async e=>{e.preventDefault();PIN=$('pin').value.trim();
   try{await load();try{sessionStorage.setItem('pin',PIN)}catch(e){}showApp(true)}catch(err){$('loginMsg').textContent=err.message}});
 $('logout').addEventListener('click',()=>{PIN='';try{sessionStorage.removeItem('pin')}catch(e){}showApp(false)});
 $('q').addEventListener('input',rows);
+$('rows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-p]');if(!tr)return;$('phone').value=tr.dataset.p;scrollTo({top:0,behavior:'smooth'});$('phone').focus()});
+
+// ---------- نقاط بالرقم ----------
+const toLatin=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function extractPhones(t){
+  const out=new Set();
+  const re=/(?:\+|00)?(?:966[\s\-]*)?0?5(?:[\s\-]*\d){8}/g;
+  for(const m of toLatin(t).matchAll(re)){let d=m[0].replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('966'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);if(/^5\d{8}$/.test(d))out.add('0'+d)}
+  return [...out];
+}
+let BULK=[];
+$('bulkT').addEventListener('input',()=>{BULK=extractPhones($('bulkT').value);const p=$('bulkPrev');
+  p.hidden=!BULK.length;p.innerHTML=`<b>${BULK.length} رقم:</b> <span dir="ltr">${BULK.map(esc).join(' · ')}</span>`;
+  $('bulkGo').disabled=!BULK.length;$('bulkGo').textContent=BULK.length?`ختم الكل (${BULK.length})`:'ختم الكل';$('bulkMsg').textContent='';$('bulkRes').innerHTML=''});
+$('bulkGo').addEventListener('click',async()=>{if(!BULK.length)return;const m=$('bulkMsg');m.className='msg';m.textContent='...';$('bulkGo').disabled=true;
+  try{const r=await api('/admin/bulk',{method:'POST',body:JSON.stringify({phones:BULK})});
+    const L={stamped:['✓','اتختم','#0a8a4a'],created:['✓','كرت جديد + أول نقطة','#0a8a4a'],today:['•','اتختم النهارده قبل كده','#8a8172'],gift_ready:['🎁','هديته جاهزة، اصرفهاله في المحل','#b08900'],error:['✗','حصلت مشكلة','#c00']};
+    const ok=r.results.filter(x=>x.result==='stamped'||x.result==='created').length;
+    m.classList.add('ok');m.textContent=`خلصنا ✓ ${ok} رقم خدوا نقطة`;
+    $('bulkRes').innerHTML=r.results.map(x=>{const k=L[x.result]||L.error;return `<li style="padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><b style="color:${k[2]}">${k[0]}</b><span style="flex:1">${esc(x.name)} <span class="note" dir="ltr">${esc(x.phone)}</span></span><span class="note">${k[1]} — ${x.stamps}</span></li>`}).join('');
+    $('bulkT').value='';BULK=[];$('bulkPrev').hidden=true;load()}
+  catch(err){m.classList.add('err');m.textContent=err.message}
+  finally{$('bulkGo').disabled=!BULK.length;$('bulkGo').textContent='ختم الكل'}});
+$('oneF').addEventListener('submit',async e=>{e.preventDefault();const m=$('oneMsg');m.className='msg';m.textContent='...';
+  try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:toLatin($('onePhone').value),name:$('oneName').value})});
+    m.classList.add('ok');m.textContent=r.action==='created'?`✓ اتعمل كرت لـ ${r.name} ومعاه أول نقطة`:r.action==='redeemed'?`🎁 اتصرفت الهدية لـ ${r.name}`:`✓ نقطة لـ ${r.name}، بقى معاه ${r.stamps}`;
+    $('onePhone').value='';$('oneName').value='';load()}catch(err){m.classList.add('err');m.textContent=err.message}});
 
 let SCAN=null;
 function stopScan(){if(SCAN){SCAN.stream.getTracks().forEach(t=>t.stop());cancelAnimationFrame(SCAN.raf);SCAN=null}$('scanBox').hidden=true;$('scanBtn').hidden=false}
@@ -155,12 +197,12 @@ $('scanBtn').addEventListener('click',async()=>{const m=$('stampMsg');m.classNam
   }catch(err){stopScan();m.classList.add('err');m.textContent='مقدرناش نفتح الكاميرا — اسمح للمتصفح بالكاميرا، أو اكتب الرقم بإيدك'}});
 $('stampF').addEventListener('submit',async e=>{e.preventDefault();const m=$('stampMsg');m.className='msg';m.textContent='...';
   try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:$('phone').value})});
-    m.classList.add('ok');m.textContent=r.action==='redeemed'?`🎁 اتصرفت الهدية لـ ${r.name} والكرت بدأ من جديد`:`✓ ختم لـ ${r.name} — بقى معاه ${r.stamps}${r.returned?' (رجع بعد رسالة قريب منّا 🔥)':''}`;
+    m.classList.add('ok');m.textContent=r.action==='created'?`✓ اتعمل كرت جديد بالرقم ده ومعاه أول نقطة`:r.action==='redeemed'?`🎁 اتصرفت الهدية لـ ${r.name} والكرت بدأ من جديد`:`✓ ختم لـ ${r.name} — بقى معاه ${r.stamps}${r.returned?' (رجع بعد رسالة قريب منّا 🔥)':''}`;
     $('phone').value='';load()}catch(err){m.classList.add('err');m.textContent=err.message}});
 
 document.querySelector('.tabs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['cust','log','set'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
+  ['cust','add','log','set'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);
   if(b.dataset.t==='log'){const l=await api('/admin/log');$('log').innerHTML=l.map(x=>`<li style="padding:10px 0;border-bottom:1px solid var(--line)"><b style="color:${x.ok?'var(--m)':'#c00'}">${esc(x.name)}</b> ${x.ok?'':'(فشلت)'} — ${esc(x.body)}<br><span class="note">${ago(x.at)}</span></li>`).join('')||'<li class="note">لسه مفيش رسايل</li>'}
   if(b.dataset.t==='set')loadSet()});
 
