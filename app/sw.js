@@ -1,5 +1,5 @@
 // بيخزّن صفحة التطبيق عشان تفتح بسرعة، وبيجيب أحدث نسخة كل مرة فيها نت
-const C = 'muhassan-v1';
+const C = 'muhassan-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html', 'icon.svg', 'manifest.webmanifest']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
