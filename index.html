@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="muhassan-build" content="2026-12-11-4">
+<meta name="muhassan-build" content="2026-12-11-5">
 <meta name="theme-color" content="#15121f">
 <title>مُحَسَّن — لوحة الكاشير</title>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
@@ -120,6 +120,30 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 5px}
 /* إعدادات */
 .offer{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}.offer>input{flex:1 1 140px}.offer>input:first-child{flex:0 0 64px;text-align:center}
 
+.srcs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.srcs button{flex:0 0 auto!important;min-height:38px!important;font-size:14px!important;padding:0 12px;border-radius:30px;background:#fff;border:1.5px solid var(--line);color:var(--mute);box-shadow:none}
+.srcs button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff}
+.wa{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:12px;font-size:14px}
+.wa.sm{margin:0;padding:6px 10px;font-size:13px}
+.per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:620px){.per{grid-template-columns:1fr}}
+.per>div{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+.per h3{font-size:15px;color:var(--mute);margin-bottom:8px}
+.per .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.per .g div{background:#faf7f2;border-radius:12px;padding:8px 10px}
+.per .g b{display:block;font-size:22px;font-weight:800}
+.per .g span{font-size:12px;color:var(--mute)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:92px 1fr 82px;align-items:center;gap:8px;font-size:14px}
+.bar .t{height:14px;border-radius:10px;background:#f1ebe2;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:10px;width:0;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:18px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10px;color:var(--mute);gap:4px}
+.chart i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#ff5fb3,var(--m));min-height:3px;transition:height .9s cubic-bezier(.2,.9,.3,1)}
+.chart b{font-size:11px;color:var(--k)}
+.split{display:flex;height:18px;border-radius:10px;overflow:hidden;margin:8px 0}
+.split i{display:block;height:100%}
+.st h3{font-size:16px;font-weight:800;margin:18px 0 10px}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(220%);visibility:hidden;background:var(--k);color:#fff;padding:12px 18px;border-radius:16px;font-weight:600;z-index:40;transition:transform .35s cubic-bezier(.2,.9,.3,1.3);max-width:92vw;box-shadow:0 14px 30px rgba(0,0,0,.25)}
 .toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
@@ -149,6 +173,7 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 5px}
   <div id="app" hidden>
     <div class="card stamp rise">
       <div class="ttl"><i>⭐</i><div><h2>ختم على طلب</h2><div class="note">اكتب رقم العميل ودوس، ولو هديته جاهزة هتتصرف على طول</div></div></div>
+      <div class="srcs" data-for="stamp"><button type="button" data-s="shop" aria-pressed="true">🏪 في المحل</button><button type="button" data-s="whatsapp" aria-pressed="false">💬 واتساب</button><button type="button" data-s="tiktok" aria-pressed="false">🎵 تيك توك</button><button type="button" data-s="other" aria-pressed="false">🌐 غير كده</button></div>
       <form id="stampF"><input id="phone" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" aria-label="رقم جوال العميل" autocomplete="off"><button class="pri">+ ختم / صرف هدية</button></form>
       <div class="msg" id="stampMsg" role="status"></div>
     </div>
@@ -163,6 +188,7 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 5px}
     <div class="tabs" role="tablist">
       <button data-t="cust" aria-selected="true">👥 العملاء</button>
       <button data-t="add" aria-selected="false">➕ نقاط بالرقم</button>
+      <button data-t="stats" aria-selected="false">📊 الإحصائيات</button>
       <button data-t="log" aria-selected="false">📨 السجل</button>
       <button data-t="set" aria-selected="false">⚙️ الإعدادات</button>
     </div>
@@ -174,16 +200,23 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 5px}
 
     <div class="card" id="t-add" hidden>
       <div class="ttl"><i>📱</i><div><h2>نقطة لعميل مش عنده التطبيق</h2><div class="note">ولما ينزّل التطبيق بنفس الرقم يلاقي نقاطه مستنياه</div></div></div>
+      <div class="srcs" data-for="one"><button type="button" data-s="whatsapp" aria-pressed="true">💬 واتساب</button><button type="button" data-s="tiktok" aria-pressed="false">🎵 تيك توك</button><button type="button" data-s="shop" aria-pressed="false">🏪 في المحل</button><button type="button" data-s="other" aria-pressed="false">🌐 غير كده</button></div>
       <form id="oneF" class="row"><input id="oneName" placeholder="الاسم (اختياري)" aria-label="الاسم" autocomplete="off"><input id="onePhone" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" aria-label="رقم الجوال" autocomplete="off"><button class="pri">+ نقطة</button></form>
       <div class="msg" id="oneMsg" role="status"></div>
       <div class="sub">
         <div class="ttl"><i>⚡</i><div><h2>ختم جماعي</h2><div class="note">طلبات الواتساب والتيك توك والنت: الزق الأرقام أو المحادثة كلها، وكل رقم ياخد نقطة واحدة في اليوم</div></div></div>
+        <div class="srcs" data-for="bulk"><button type="button" data-s="whatsapp" aria-pressed="true">💬 واتساب</button><button type="button" data-s="tiktok" aria-pressed="false">🎵 تيك توك</button><button type="button" data-s="other" aria-pressed="false">🌐 غير كده</button></div>
         <textarea id="bulkT" rows="6" placeholder="0551234567&#10;+966 55 765 4321&#10;أو الزق المحادثة كلها…" aria-label="الأرقام"></textarea>
         <div id="bulkPrev" class="prev" hidden></div>
         <button id="bulkGo" class="pri" style="margin-top:10px;width:100%;min-height:54px" disabled>ختم الكل</button>
         <div class="msg" id="bulkMsg" role="status"></div>
         <ul id="bulkRes" class="res" style="list-style:none;margin:0;padding:0"></ul>
       </div>
+    </div>
+
+    <div class="card st" id="t-stats" hidden>
+      <div class="ttl"><i>📊</i><div><h2>الإحصائيات</h2><div class="note" id="stSince">بتتحدث كل ما تفتح التاب</div></div></div>
+      <div id="stBody"><div class="empty">ثواني…</div></div>
     </div>
 
     <div class="card" id="t-log" hidden>
@@ -246,7 +279,7 @@ const avc=s=>AV[[...String(s)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AV.length];
 
 function showApp(on){$('login').hidden=on;$('app').hidden=!on;$('logout').hidden=!on}
 async function load(){
-  const d=await api('/admin/customers');CUST=d.customers;
+  const d=await api('/admin/customers');CUST=d.customers;if(CUST[0])GOAL=CUST[0].goal;
   countUp($('kC'),d.stats.customers);countUp($('kS'),d.stats.sms);countUp($('kR'),d.stats.returned);countUp($('kG'),d.stats.giftsReady);
   rows();
 }
@@ -261,11 +294,25 @@ $('logout').addEventListener('click',()=>{PIN='';try{sessionStorage.removeItem('
 $('q').addEventListener('input',rows);
 $('rows').addEventListener('click',e=>{const el=e.target.closest('[data-p]');if(!el)return;$('phone').value=el.dataset.p;scrollTo({top:0,behavior:'smooth'});$('phone').focus();toast('الرقم جاهز، دوس «ختم» ✓')});
 
+// ---------- مصدر الطلب + واتساب ----------
+const SRC={stamp:'shop',one:'whatsapp',bulk:'whatsapp'};
+document.querySelectorAll('.srcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;SRC[g.dataset.for]=b.dataset.s;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+let GOAL=5;
+const APP_URL='https://omarhmkhalil2011-droid.github.io/muhassan-cashier/app/';
+const intl=p=>{let d=toLatin(p).replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('966'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return '966'+d};
+function waText(name,stamps,action){const n=name&&name!=='عميل'?' '+name:'';
+  if(action==='redeemed')return `مبروك${n} 🎉 اتصرفتلك هديتك من بيت الخبير 🎁 وكرتك بدأ من جديد. شكرًا إنك اخترتنا 💙`;
+  const l=Math.max(GOAL-stamps,0);
+  return `أهلًا${n} 👋 اتضافلك ختم في كرت بيت الخبير ⭐ معاك ${stamps} من ${GOAL}${l?`، وباقيلك ${l} وطلبك اللي بعدهم هدية بقيمة ١٠ ريال 🎁`:'، وهديتك جاهزة 🎁 قولنا امتى تيجي تاخدها'}.\nتابع أختامك من تطبيق مُحَسَّن: ${APP_URL}`}
+const waLink=(phone,name,stamps,action,sm)=>`<a class="wa${sm?' sm':''}" target="_blank" rel="noopener" href="https://wa.me/${intl(phone)}?text=${encodeURIComponent(waText(name,stamps,action))}">💬 ${sm?'ابعتله':'ابعتله رصيده على الواتساب'}</a>`;
+
 // ---------- ختم ----------
 $('stampF').addEventListener('submit',async e=>{e.preventDefault();const m=$('stampMsg');m.className='msg';m.textContent='...';
-  try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:toLatin($('phone').value)})});
+  const ph=$('phone').value;
+  try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:toLatin(ph),source:SRC.stamp})});
     if(r.action==='redeemed'){m.className='msg gift';m.textContent=`🎁 اتصرفت الهدية لـ ${r.name} والكرت بدأ من جديد`;confetti();vib([40,60,40,60,120])}
     else{m.className='msg ok';m.textContent=r.action==='created'?`✓ اتعمل كرت جديد بالرقم ده ومعاه أول نقطة`:`✓ ختم لـ ${r.name}، بقى معاه ${r.stamps}${r.returned?' (رجع بعد إشعار قريب منّا 🔥)':''}`;vib(60)}
+    if(SRC.stamp!=='shop')m.insertAdjacentHTML('beforeend','<br>'+waLink(ph,r.name,r.stamps,r.action));
     $('phone').value='';load()}catch(err){m.className='msg err';m.textContent=err.message;vib([60,40,60])}});
 
 // ---------- نقاط بالرقم ----------
@@ -281,26 +328,54 @@ $('bulkT').addEventListener('input',()=>{BULK=extractPhones($('bulkT').value);co
   p.hidden=!BULK.length;p.innerHTML=`<b>${BULK.length} رقم:</b> <span dir="ltr">${BULK.map(esc).join(' · ')}</span>`;
   $('bulkGo').disabled=!BULK.length;$('bulkGo').textContent=BULK.length?`ختم الكل (${BULK.length})`:'ختم الكل';$('bulkMsg').textContent='';$('bulkRes').innerHTML=''});
 $('bulkGo').addEventListener('click',async()=>{if(!BULK.length)return;const m=$('bulkMsg');m.className='msg';m.textContent='...';$('bulkGo').disabled=true;
-  try{const r=await api('/admin/bulk',{method:'POST',body:JSON.stringify({phones:BULK})});
+  try{const r=await api('/admin/bulk',{method:'POST',body:JSON.stringify({phones:BULK,source:SRC.bulk})});
     const L={stamped:['✓','اتختم','#0a9a55'],created:['✓','كرت جديد + أول نقطة','#0a9a55'],today:['•','اتختم النهارده قبل كده','#8a8172'],gift_ready:['🎁','هديته جاهزة، اصرفهاله في المحل','#b08900'],error:['✗','حصلت مشكلة','#d0193a']};
     const ok=r.results.filter(x=>x.result==='stamped'||x.result==='created').length;
     m.className='msg ok';m.textContent=`خلصنا ✓ ${ok} رقم خدوا نقطة`;if(ok)confetti();
-    $('bulkRes').innerHTML=r.results.map(x=>{const k=L[x.result]||L.error;return `<li><b style="color:${k[2]};font-size:18px">${k[0]}</b><span style="flex:1">${esc(x.name)} <span class="note" dir="ltr">${esc(x.phone)}</span></span><span class="note">${k[1]} · ${x.stamps}</span></li>`}).join('');
+    $('bulkRes').innerHTML=r.results.map(x=>{const k=L[x.result]||L.error;return `<li><b style="color:${k[2]};font-size:18px">${k[0]}</b><span style="flex:1">${esc(x.name)} <span class="note" dir="ltr">${esc(x.phone)}</span></span><span class="note">${k[1]} · ${x.stamps}</span>${x.result==='stamped'||x.result==='created'?waLink(x.phone,x.name,x.stamps,'stamped',1):''}</li>`}).join('');
     $('bulkT').value='';BULK=[];$('bulkPrev').hidden=true;load()}
   catch(err){m.className='msg err';m.textContent=err.message}
   finally{$('bulkGo').disabled=!BULK.length;$('bulkGo').textContent='ختم الكل'}});
 $('oneF').addEventListener('submit',async e=>{e.preventDefault();const m=$('oneMsg');m.className='msg';m.textContent='...';
-  try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:toLatin($('onePhone').value),name:$('oneName').value})});
+  const ph=$('onePhone').value;
+  try{const r=await api('/admin/stamp',{method:'POST',body:JSON.stringify({phone:toLatin(ph),name:$('oneName').value,source:SRC.one})});
     if(r.action==='redeemed'){m.className='msg gift';m.textContent=`🎁 اتصرفت الهدية لـ ${r.name}`;confetti()}
     else{m.className='msg ok';m.textContent=r.action==='created'?`✓ اتعمل كرت لـ ${r.name} ومعاه أول نقطة`:`✓ نقطة لـ ${r.name}، بقى معاه ${r.stamps}`}
+    m.insertAdjacentHTML('beforeend','<br>'+waLink(ph,r.name,r.stamps,r.action));
     vib(60);$('onePhone').value='';$('oneName').value='';load()}catch(err){m.className='msg err';m.textContent=err.message}});
 
 // ---------- تابات ----------
 document.querySelector('.tabs').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['cust','add','log','set'].forEach(t=>{const el=$('t-'+t);el.hidden=t!==b.dataset.t;if(!el.hidden){el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise')}});
+  ['cust','add','stats','log','set'].forEach(t=>{const el=$('t-'+t);el.hidden=t!==b.dataset.t;if(!el.hidden){el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise')}});
   if(b.dataset.t==='log'){const l=await api('/admin/log');$('log').innerHTML=l.map(x=>`<li><b style="color:${x.ok?'var(--m)':'var(--err)'}">${esc(x.name)}</b> ${x.ok?'':'(فشلت)'}<div>${esc(x.body)}</div><span class="note">${ago(x.at).replace('إشعار ','')}</span></li>`).join('')||'<li class="empty">لسه مفيش إشعارات</li>'}
-  if(b.dataset.t==='set')loadSet()});
+  if(b.dataset.t==='set')loadSet();
+  if(b.dataset.t==='stats')loadStats()});
+
+// ---------- الإحصائيات ----------
+const SN={shop:['🏪 المحل','#15121f'],whatsapp:['💬 واتساب','#25d366'],tiktok:['🎵 تيك توك','#e6007e'],app:['📱 التطبيق','#00a3e0'],other:['🌐 غير كده','#f2b800']};
+async function loadStats(){const B=$('stBody');
+  try{const d=await api('/admin/stats');
+    const per=(t,x)=>`<div><h3>${t}</h3><div class="g"><div><b>${x.stamps}</b><span>ختم</span></div><div><b>${x.newCards}</b><span>كرت جديد</span></div><div><b>${x.gifts}</b><span>هدية اتصرفت</span></div><div><b>${x.people}</b><span>عميل اتعامل</span></div></div></div>`;
+    const tot=Object.values(d.bySource).reduce((a,b)=>a+b,0)||1;
+    const src=Object.keys(SN).map(k=>{const v=d.bySource[k]||0;return `<div class="bar"><span>${SN[k][0]}</span><div class="t"><i data-w="${Math.round(v*100/tot)}" style="background:${SN[k][1]}"></i></div><b>${v} <span class="note">(${Math.round(v*100/tot)}٪)</span></b></div>`}).join('');
+    const mx=Math.max(1,...d.days.map(x=>x.stamps));
+    const days=d.days.map(x=>`<div><b>${x.stamps||''}</b><i data-h="${Math.round(x.stamps*100/mx)}"></i><span>${+x.day.slice(3)}</span></div>`).join('');
+    const hm=Math.max(1,...d.hours);const hrs=d.hours.map((v,h)=>({v,h})).filter(x=>x.h>=8).map(x=>`<div><i data-h="${Math.round(x.v*100/hm)}" style="background:linear-gradient(180deg,#35c6ff,#0089c2)"></i><span>${x.h>12?x.h-12:x.h}</span></div>`).join('');
+    const peak=d.hours.indexOf(Math.max(...d.hours));
+    const C=d.customers,ap=C.total?Math.round(C.appUsers*100/C.total):0;
+    B.innerHTML=`<div class="per">${per('النهارده',d.today)}${per('آخر ٧ أيام',d.week)}${per('آخر ٣٠ يوم',d.month)}</div>
+      <h3>الأختام جت منين؟</h3><div class="bars">${src}</div>
+      <h3>الأختام آخر ١٤ يوم</h3><div class="chart">${days}</div>
+      <h3>أكتر الساعات شغل ${Math.max(...d.hours)?`<span class="note">(الذروة الساعة ${peak>12?peak-12:peak} ${peak>=12?'م':'ص'})</span>`:''}</h3><div class="chart" style="height:110px">${hrs}</div>
+      <h3>العملاء</h3>
+      <div class="split"><i style="width:${ap}%;background:var(--c)"></i><i style="width:${100-ap}%;background:var(--y)"></i></div>
+      <div class="row note"><span>🔵 منزّلين التطبيق: <b>${C.appUsers}</b></span><span>🟡 بالرقم بس: <b>${C.cardOnly}</b></span><span>👥 الكل: <b>${C.total}</b></span></div>
+      <div class="row note" style="margin-top:6px"><span>🎁 هدايا اتصرفت من الأول: <b>${C.giftsRedeemedAll}</b></span><span>⏳ هدايا جاهزة دلوقتي: <b>${C.giftsReady}</b></span></div>
+      <h3>أكتر ٥ عملاء بيتعاملوا</h3><ul class="res" style="list-style:none;margin:0;padding:0">${d.top.map((x,i)=>`<li><b style="font-size:18px">${['🥇','🥈','🥉','4️⃣','5️⃣'][i]}</b><span style="flex:1">${esc(x.name)} <span class="note" dir="ltr">${esc(x.phone)}</span></span><span class="note">${x.visits} زيارة · ${x.gifts} هدية</span></li>`).join('')||'<li class="empty">لسه مفيش</li>'}</ul>`;
+    $('stSince').textContent=d.since?`الأرقام من ${new Date(d.since).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} لحد النهارده`:'الإحصائيات بتبدأ تتجمع من النهارده';
+    requestAnimationFrame(()=>{B.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');B.querySelectorAll('[data-h]').forEach(e=>e.style.height=e.dataset.h+'%')});
+  }catch(err){B.innerHTML=`<div class="msg err">${esc(err.message)}</div>`}}
 
 // ---------- إعدادات ----------
 const F=['radius','goal','cooldownDays','hoursFrom','hoursTo','lat','lng','gift','tpl','tplGift'];
